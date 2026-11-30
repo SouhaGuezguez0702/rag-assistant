@@ -1,0 +1,12 @@
+# Secrets
+.env
+# Environnements Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+# Index vectoriel regenere par ingest.py
+vector_db/
+# Divers
+.DS_Store
+.ipynb_checkpoints/
