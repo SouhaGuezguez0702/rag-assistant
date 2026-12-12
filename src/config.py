@@ -10,7 +10,7 @@ load_dotenv()
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CORPUS_DIR = ROOT_DIR / "data" / "corpus"
 VECTOR_DB_DIR = ROOT_DIR / "vector_db"
-COLLECTION_NAME = "imagerie_medicale"
+COLLECTION_NAME = "tourisme_tunisie"
 
 # Chunking (unite : caracteres)
 CHUNK_SIZE = 800
@@ -31,5 +31,8 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 # Message renvoye quand le corpus ne permet pas de repondre
 INSUFFICIENT_INFO_MESSAGE = (
-    "Je ne trouve pas d'information suffisante dans le corpus pour repondre a cette question."
+    "Je ne trouve pas d'information suffisante dans les documents pour repondre a cette question."
+)
+INSUFFICIENT_INFO_MESSAGE_EN = (
+    "I could not find enough information in the documents to answer this question."
 )

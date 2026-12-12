@@ -1,10 +1,26 @@
-# Assistant de recherche RAG : IA et imagerie médicale
+# Smart Tourism Assistant – Tunisia
+
+Guide touristique intelligent basé sur le RAG (Retrieval-Augmented Generation).
 
 Mini-projet RAG (module Prompt Engineering & Agentic IA, 5ème année Génie Informatique DS, AU 2026/2027).
 
-L'application répond à des questions sur l'intelligence artificielle appliquée à l'imagerie médicale
-(détection, segmentation, classification d'images radiologiques, limites et enjeux) **uniquement à partir
-d'un corpus d'articles en accès libre**, et cite les sources (document et page) utilisées.
+L'application répond aux questions des visiteurs sur les sites touristiques et culturels de la Tunisie
+(Sidi Bou Saïd, Carthage, El Jem, Kairouan, etc. : histoire, patrimoine, que voir, conseils de visite)
+**uniquement à partir d'un corpus de documents officiels** (fiches UNESCO, brochures de l'ONTT, Institut
+national du patrimoine), et cite les sources (document et page) utilisées.
+
+### Exemples de questions
+
+- Que visiter à Sidi Bou Saïd ?
+- Quelle est l'histoire de l'amphithéâtre d'El Jem ?
+- Pourquoi Kairouan est-elle une ville sainte de l'islam ?
+- What are the main archaeological remains of Carthage?
+
+### Fonctionnalités supplémentaires
+
+- **Recommandations** : proposer des sites selon les intérêts du visiteur (histoire, plages, architecture, religion…).
+- **Comparaison** : comparer deux destinations (ex. « Carthage ou El Jem ? »).
+- **Bilingue FR/EN** : l'assistant répond dans la langue de la question (français ou anglais).
 
 ## Pipeline RAG
 

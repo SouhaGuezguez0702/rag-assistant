@@ -1,1 +1,1 @@
-"""Assistant de recherche RAG : IA et imagerie medicale."""
+"""Smart Tourism Assistant – Tunisia : guide touristique RAG."""
