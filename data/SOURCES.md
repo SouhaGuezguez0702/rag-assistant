@@ -1,11 +1,14 @@
 # Sources du corpus
 
-Thème : tourisme et patrimoine en Tunisie (Sidi Bou Saïd, Carthage, El Jem, Kairouan…).
-Contrainte : 3 à 5 documents, 15 à 40 pages au total, au moins un PDF à texte extractible, licence ouverte.
+Thème : tourisme et patrimoine en Tunisie (Carthage, El Jem, Kairouan, Sidi Bou Saïd).
+Les 4 documents ont été enregistrés en PDF depuis le navigateur (Imprimer → Enregistrer au format PDF)
+et sont placés dans `data/corpus/`. Date d'accès : 13/12/2026.
 
-Sources visées : fiches des sites UNESCO (whc.unesco.org, onglet « Documents »), brochures de l'ONTT
-(discovertunisia.com), Institut national du patrimoine, Wikivoyage (CC BY-SA) exporté en PDF.
+| # | Fichier | Contenu | Format | URL | Licence |
+|---|---------|---------|--------|-----|---------|
+| 1 | `Doc_Carthage.pdf` | UNESCO, Liste du patrimoine mondial : site archéologique de Carthage (n° 37) | PDF | https://whc.unesco.org/en/list/37 | Description UNESCO, CC BY-SA 3.0 IGO |
+| 2 | `DOC_jem.pdf` | UNESCO, Liste du patrimoine mondial : amphithéâtre d'El Jem (n° 38) | PDF | https://whc.unesco.org/en/list/38 | Description UNESCO, CC BY-SA 3.0 IGO |
+| 3 | `Doc_Kairawen.pdf` | UNESCO, Liste du patrimoine mondial : Kairouan (n° 499) | PDF | https://whc.unesco.org/en/list/499 | Description UNESCO, CC BY-SA 3.0 IGO |
+| 4 | `Doc_Sidibou.pdf` | Wikipédia (FR), article « Sidi Bou Saïd » | PDF | https://fr.wikipedia.org/wiki/Sidi_Bou_Sa%C3%AFd | CC BY-SA 4.0 |
 
-| # | Fichier | Titre | Format | Pages | URL | Licence |
-|---|---------|-------|--------|-------|-----|---------|
-| 1 | à compléter (phase 1) | | PDF | | | |
+Le nombre de pages de chaque document est affiché par `python ingest.py`.
