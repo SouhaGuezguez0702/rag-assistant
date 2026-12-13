@@ -8,17 +8,34 @@ from src.config import CORPUS_DIR
 SUPPORTED_EXTENSIONS = {".pdf", ".txt", ".md"}
 
 
+def _ocr_page(page) -> str:
+    """OCR d'une page image (PDF scanne). Necessite Tesseract installe ; sinon renvoie ""."""
+    try:
+        textpage = page.get_textpage_ocr(language="fra+eng", dpi=300, full=True)
+        return page.get_text("text", textpage=textpage, sort=True)
+    except Exception:
+        return ""
+
+
 def load_pdf(path: Path) -> list[dict]:
     """Extrait le texte de chaque page d'un PDF avec PyMuPDF.
 
-    Retourne une liste de dicts {"text", "source", "page"} (page numerotee a partir de 1).
+    Retourne une liste de dicts {"text", "source", "page", "has_images"}
+    (page numerotee a partir de 1). Si une page n'a pas de couche texte
+    (PDF scanne / imprime en image), on tente un OCR.
     """
     pages = []
     with pymupdf.open(path) as doc:
         for page_number, page in enumerate(doc, start=1):
             # sort=True : lit le texte dans l'ordre visuel (haut -> bas, gauche -> droite)
             text = page.get_text("text", sort=True)
-            pages.append({"text": text, "source": path.name, "page": page_number})
+            if not text.strip():
+                text = page.get_text("text")
+            has_images = bool(page.get_images(full=True))
+            if not text.strip() and has_images:
+                text = _ocr_page(page)
+            pages.append({"text": text, "source": path.name, "page": page_number,
+                          "has_images": has_images})
     return pages
 
 
