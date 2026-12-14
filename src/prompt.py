@@ -1,4 +1,5 @@
-"""Etape 7 : Context Augmentation."""
+"""Etape 7 : Context Augmentation. Construction du prompt (consignes + contexte + question)."""
+import re
 
 SYSTEM_PROMPT = """Tu es « Smart Tourism Assistant – Tunisia », un guide touristique expert de la Tunisie
 (sites, histoire, patrimoine, culture, conseils de visite).
@@ -20,11 +21,59 @@ Regles strictes :
 7. Reste clair, chaleureux et concis, comme un guide touristique."""
 
 
+_FRENCH_WORDS = {
+    "le", "la", "les", "des", "du", "un", "une", "est", "et", "quel", "quelle", "quels",
+    "quelles", "que", "qui", "quoi", "comment", "pourquoi", "ou", "où", "dans", "pour",
+    "avec", "sur", "je", "vous", "il", "elle", "au", "aux", "ce", "cette", "visiter",
+    "conseille", "compare", "entre", "site", "ville",
+}
+_ENGLISH_WORDS = {
+    "the", "a", "an", "is", "are", "and", "what", "which", "who", "how", "why", "where",
+    "when", "in", "for", "with", "on", "of", "to", "i", "you", "it", "this", "that",
+    "visit", "recommend", "compare", "between", "should", "can", "do", "does",
+}
+
+
+def detect_language(question: str) -> str:
+    """Detecte la langue de la question ("fr" ou "en") en comptant les mots courants."""
+    words = re.findall(r"[a-zàâçéèêëîïôûùüÿœ']+", question.lower())
+    french = sum(w in _FRENCH_WORDS for w in words)
+    english = sum(w in _ENGLISH_WORDS for w in words)
+    if re.search(r"[àâçéèêëîïôûùüÿœ]", question.lower()):
+        french += 1
+    return "en" if english > french else "fr"
+
+
 def format_context(chunks: list[dict]) -> str:
-    """Formate les chunks recuperes en bloc de contexte numerote avec leurs sources."""
-    raise NotImplementedError("Phase 3")
+    """Formate les chunks recuperes en bloc de contexte numerote avec leurs sources.
+
+    Exemple :
+        [Extrait 1] (source : Doc_Carthage.pdf, p. 2)
+        texte du chunk...
+    """
+    blocks = []
+    for i, chunk in enumerate(chunks, start=1):
+        blocks.append(f"[Extrait {i}] (source : {chunk['source']}, p. {chunk['page']})\n"
+                      f"{chunk['text']}")
+    return "\n\n---\n\n".join(blocks)
 
 
 def build_prompt(question: str, chunks: list[dict]) -> list[dict]:
-    """Construit les messages (system + user) a partir de la question et des chunks."""
-    raise NotImplementedError("Phase 3")
+    """Construit les messages (system + user) a partir de la question et des chunks.
+
+    Le message system contient les regles (repondre uniquement depuis le contexte,
+    citer [source, p. X], langue de la question). Le message user contient
+    le CONTEXTE (chunks numerotes avec source et page) puis la QUESTION.
+    """
+    language = "anglais" if detect_language(question) == "en" else "francais"
+    user_content = (
+        "CONTEXTE (extraits des documents) :\n"
+        f"{format_context(chunks)}\n\n"
+        f"QUESTION : {question}\n\n"
+        f"Reponds en {language}, uniquement a partir du CONTEXTE ci-dessus, "
+        "en citant les sources sous la forme [nom_du_document.pdf, p. X]."
+    )
+    return [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": user_content},
+    ]

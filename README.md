@@ -31,9 +31,10 @@ national du patrimoine), et cite les sources (document et page) utilisées.
 | 3. Chunking & Metadata | `src/chunking.py` | `chunk_documents()` |
 | 4. Embeddings | `src/embeddings.py` | `get_embedding_model()`, `embed_texts()` |
 | 5. Indexing & Storage | `src/vector_store.py` | `build_index()`, `get_collection()` |
-| 6. Retrieval | `src/retriever.py` | `retrieve()` |
-| 7. Context Augmentation | `src/prompt.py` | `build_prompt()` |
+| 6. Retrieval | `src/retriever.py` | `retrieve()`, `filter_relevant()` |
+| 7. Context Augmentation | `src/prompt.py` | `format_context()`, `build_prompt()` |
 | 8. Answer Generation | `src/generator.py` | `generate_answer()` |
+| Orchestration (6 → 8) | `src/rag_pipeline.py` | `answer_question()` |
 
 ## Stack
 
@@ -61,9 +62,14 @@ cp .env.example .env      # Windows : copy .env.example .env
 ## Lancement
 
 ```bash
-python ingest.py          # charge, découpe, vectorise et indexe le corpus
-streamlit run app.py      # lance l'interface
+python ingest.py                         # charge, découpe, vectorise et indexe le corpus
+python ask.py "Que voir à Carthage ?"     # test rapide en ligne de commande
+streamlit run app.py                     # lance l'interface
 ```
+
+Si la similarité du meilleur chunk est inférieure au seuil (`SIMILARITY_THRESHOLD` dans
+`src/config.py`), l'assistant répond « Je ne trouve pas d'information suffisante dans les documents »
+sans appeler le LLM.
 
 ## Corpus
 
