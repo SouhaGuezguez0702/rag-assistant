@@ -1,4 +1,4 @@
-"""Etape 8 : Answer Generation (Groq, Llama 3.3 70B)."""
+"""Etape 8 : Answer Generation (LLM via l'API Groq)."""
 from functools import lru_cache
 
 from src.config import GROQ_API_KEY, LLM_MAX_TOKENS, LLM_MODEL, LLM_TEMPERATURE
@@ -25,10 +25,15 @@ def generate_answer(messages: list[dict], model: str = LLM_MODEL,
     Temperature basse (0.1) : reponses factuelles et stables, fideles au contexte.
     """
     client = get_groq_client()
+    extra = {}
+    if "gpt-oss" in model:
+        # modele a raisonnement : raisonnement court et non renvoye dans la reponse
+        extra = {"reasoning_effort": "low", "include_reasoning": False}
     completion = client.chat.completions.create(
         model=model,
         messages=messages,
         temperature=temperature,
         max_tokens=max_tokens,
+        extra_body=extra or None,
     )
-    return completion.choices[0].message.content.strip()
+    return (completion.choices[0].message.content or "").strip()

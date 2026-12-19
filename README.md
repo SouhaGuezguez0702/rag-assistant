@@ -40,7 +40,7 @@ national du patrimoine), et cite les sources (document et page) utilisées.
 
 Streamlit (interface), PyMuPDF (parsing), LangChain Text Splitters (chunking),
 Sentence Transformers `paraphrase-multilingual-MiniLM-L12-v2` (embeddings, dim. 384),
-ChromaDB (vector store), Groq `llama-3.3-70b-versatile` (LLM).
+ChromaDB (vector store), Groq `openai/gpt-oss-120b` (LLM, modifiable via `GROQ_MODEL` dans `.env`).
 
 ## Installation
 

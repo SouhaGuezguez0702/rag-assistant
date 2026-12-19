@@ -32,7 +32,7 @@ def answer_question(question: str, top_k: int = TOP_K,
        on renvoie directement le message « information insuffisante » (pas d'appel au LLM,
        donc pas d'hallucination possible).
     3. Context Augmentation : prompt = consignes + extraits sources + question.
-    4. Generation : Llama 3.3 70B via Groq.
+    4. Generation : LLM via Groq (openai/gpt-oss-120b par defaut).
     """
     question = question.strip()
     language = detect_language(question)

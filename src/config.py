@@ -25,9 +25,11 @@ TOP_K = 4
 SIMILARITY_THRESHOLD = 0.30
 
 # LLM (Groq)
-LLM_MODEL = "llama-3.3-70b-versatile"
+# llama-3.3-70b-versatile a ete retire par Groq le 16/08/2026 ; remplacant recommande :
+# openai/gpt-oss-120b. Modifiable sans toucher au code via GROQ_MODEL dans le fichier .env.
+LLM_MODEL = os.getenv("GROQ_MODEL") or "openai/gpt-oss-120b"
 LLM_TEMPERATURE = 0.1
-LLM_MAX_TOKENS = 1024
+LLM_MAX_TOKENS = 2048
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 # Message renvoye quand le corpus ne permet pas de repondre
