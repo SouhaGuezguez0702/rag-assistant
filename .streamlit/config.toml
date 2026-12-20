@@ -1,0 +1,11 @@
+# Theme de l'interface : bleu et blanc de Sidi Bou Said
+[theme]
+base = "light"
+primaryColor = "#0B5FA5"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F6FB"
+textColor = "#1B2A3A"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"

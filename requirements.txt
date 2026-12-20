@@ -1,5 +1,5 @@
 # Interface
-streamlit>=1.39
+streamlit>=1.40
 # Parsing PDF
 pymupdf>=1.24
 # Chunking
