@@ -326,7 +326,7 @@ def show_details(result: dict, t: dict, show_chunks: bool) -> None:
 # Barre laterale
 # ======================================================================
 with st.sidebar:
-    lang_choice = st.radio("Langue / Language", ["🇫🇷 Français", "🇬🇧 English"], horizontal=True,
+    lang_choice = st.radio("Langue / Language", ["Français", "English"], horizontal=True,
                            index=0 if st.session_state.ui_lang == "fr" else 1)
     st.session_state.ui_lang = "en" if "English" in lang_choice else "fr"
     lang = st.session_state.ui_lang
@@ -336,7 +336,7 @@ with st.sidebar:
     st.caption(t["discover"])
     for name, info in DESTINATIONS.items():
         st.button(f"{info['icon']} **{name}** · {info[lang]}", key=f"dest_{name}",
-                  use_container_width=True, on_click=ask,
+                  width="stretch", on_click=ask,
                   args=(t["ask_site"].format(site=name),))
 
     with st.expander(f"🎛️ {t['settings']}"):
@@ -361,9 +361,9 @@ with st.sidebar:
     st.caption(f"🤖 LLM : `{LLM_MODEL}` (Groq)  \n🧬 Embeddings : `{EMBEDDING_MODEL.split('/')[-1]}`")
 
     st.divider()
-    st.button(t["clear"], on_click=clear_conversation, use_container_width=True,
+    st.button(t["clear"], on_click=clear_conversation, width="stretch",
               disabled=not st.session_state.messages)
-    st.download_button(t["download"], conversation_markdown(lang), use_container_width=True,
+    st.download_button(t["download"], conversation_markdown(lang), width="stretch",
                        file_name="conversation_smart_tourism.md", mime="text/markdown",
                        disabled=not st.session_state.messages)
 
@@ -408,7 +408,7 @@ if mode == "chat":
                     f'<p>{t["welcome"]}</p></div>', unsafe_allow_html=True)
         cols = st.columns(3)
         for i, (icon, text) in enumerate(EXAMPLES[lang]):
-            cols[i % 3].button(f"{icon} {text}", key=f"example_{i}", use_container_width=True,
+            cols[i % 3].button(f"{icon} {text}", key=f"example_{i}", width="stretch",
                                on_click=ask, args=(text,))
 
     question = st.chat_input(t["input"])
@@ -456,7 +456,7 @@ elif mode == "plan":
         crit = t["compare_crit"].format(c=", ".join(c.lower() for c in criteria)) if criteria else ""
         if site_a == site_b:
             st.warning(t["same_site"])
-        st.button(t["compare_btn"], type="primary", use_container_width=True,
+        st.button(t["compare_btn"], type="primary", width="stretch",
                   disabled=site_a == site_b, on_click=ask,
                   args=(t["compare_q"].format(a=site_a, b=site_b, crit=crit),))
 
@@ -467,7 +467,7 @@ elif mode == "plan":
                                    default=INTERESTS[lang][:1])
         extra = st.text_input(t["extra"], placeholder=t["extra_ph"])
         x = f" {extra.strip().rstrip('.')}." if extra.strip() else ""
-        st.button(t["reco_btn"], type="primary", use_container_width=True,
+        st.button(t["reco_btn"], type="primary", width="stretch",
                   disabled=not interests, on_click=ask,
                   args=(t["reco_q"].format(i=", ".join(i.lower() for i in interests), x=x),))
         if not interests:
@@ -485,7 +485,7 @@ elif mode == "search":
         col_q, col_btn = st.columns([5, 1], vertical_alignment="bottom")
         query = col_q.text_input(t["search_input"], placeholder=t["search_ph"])
         submitted = col_btn.form_submit_button(t["search_btn"], type="primary",
-                                               use_container_width=True)
+                                               width="stretch")
     if submitted and query.strip():
         try:
             chunks = retrieve(query.strip(), top_k=top_k)
@@ -506,7 +506,7 @@ else:
     st.write(t["about_intro"])
     st.dataframe(
         [{t["step"]: s, t["file"]: f, t["function"]: fn, t["role"]: r} for s, f, fn, r in PIPELINE],
-        hide_index=True, use_container_width=True,
+        hide_index=True, width="stretch",
     )
     col_params, col_corpus = st.columns(2, gap="large")
     with col_params:
