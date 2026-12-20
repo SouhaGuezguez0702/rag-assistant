@@ -1,21 +1,17 @@
 """Interface Streamlit de l'assistant. Usage : py -m streamlit run app.py
 
-Quatre espaces :
+Deux espaces :
 - Assistant : chat RAG avec sources citees et passages recuperes (score de similarite).
-- Planifier : comparaison de deux sites et recommandation selon les centres d'interet.
 - Explorer le corpus : recherche semantique seule (etape 6), sans appel au LLM.
-- Fonctionnement : les 8 etapes du pipeline et les parametres utilises.
 """
 import re
 import time
 from collections import Counter
 from datetime import datetime
 
-import pandas as pd
 import streamlit as st
 
-from src.config import (CHUNK_OVERLAP, CHUNK_SIZE, EMBEDDING_MODEL, LLM_MODEL,
-                        LLM_TEMPERATURE, SIMILARITY_THRESHOLD, TOP_K)
+from src.config import EMBEDDING_MODEL, LLM_MODEL, SIMILARITY_THRESHOLD, TOP_K
 from src.embeddings import get_embedding_model
 from src.rag_pipeline import answer_question
 from src.retriever import retrieve
@@ -32,18 +28,6 @@ DESTINATIONS = {
     "El Jem": {"icon": "🏟️", "fr": "Amphithéâtre romain", "en": "Roman amphitheatre"},
     "Kairouan": {"icon": "🕌", "fr": "Ville sainte de l'islam", "en": "Holy city of Islam"},
     "Sidi Bou Saïd": {"icon": "🎨", "fr": "Village bleu et blanc", "en": "Blue and white village"},
-}
-
-INTERESTS = {
-    "fr": ["Histoire romaine", "Civilisation punique", "Architecture islamique", "Spiritualité",
-           "Art et peinture", "Vues sur la mer", "Balade et cafés", "Photographie"],
-    "en": ["Roman history", "Punic civilisation", "Islamic architecture", "Spirituality",
-           "Art and painting", "Sea views", "Strolls and cafés", "Photography"],
-}
-
-CRITERIA = {
-    "fr": ["Histoire", "Époque", "Architecture", "Intérêt pour le visiteur", "Ambiance"],
-    "en": ["History", "Period", "Architecture", "Interest for visitors", "Atmosphere"],
 }
 
 EXAMPLES = {
@@ -70,8 +54,7 @@ T = {
     "fr": {
         "subtitle": "Votre guide touristique intelligent, fondé uniquement sur des documents "
                     "officiels (UNESCO, Wikipédia). Posez vos questions en français ou en anglais.",
-        "nav_chat": "💬 Assistant", "nav_plan": "🧭 Planifier", "nav_search": "🔎 Explorer le corpus",
-        "nav_about": "⚙️ Fonctionnement",
+        "nav_chat": "💬 Assistant", "nav_search": "🔎 Explorer le corpus",
         "destinations": "Destinations",
         "discover": "Cliquez sur un site pour le découvrir :",
         "ask_site": "Que peut-on visiter à {site} et quelle est son histoire ?",
@@ -96,40 +79,18 @@ T = {
         "lang_fr": "français", "lang_en": "anglais",
         "insufficient": "Le corpus ne contient pas cette information : l'assistant préfère "
                         "ne pas inventer de réponse.",
-        "compare_title": "⚖️ Comparer deux destinations",
-        "compare_help": "Choisissez deux sites et les critères qui vous intéressent.",
-        "site_a": "Premier site", "site_b": "Second site", "criteria": "Critères",
-        "compare_btn": "Comparer",
-        "compare_q": "Compare {a} et {b}{crit}. Présente les points communs et les différences.",
-        "compare_crit": " selon ces critères : {c}",
-        "same_site": "Choisissez deux sites différents.",
-        "reco_title": "🧭 Recevoir une recommandation",
-        "reco_help": "Dites-nous ce que vous aimez, l'assistant vous propose les sites adaptés.",
-        "interests": "Vos centres d'intérêt", "extra": "Précisions (facultatif)",
-        "extra_ph": "Ex. : je voyage en famille, je n'ai qu'une journée...",
-        "reco_btn": "Me recommander des sites",
-        "reco_q": "J'aime : {i}.{x} Quel(s) site(s) me recommandes-tu et pourquoi ?",
-        "need_interest": "Choisissez au moins un centre d'intérêt.",
-        "plan_note": "La question est envoyée à l'Assistant : la réponse s'affiche dans la conversation.",
         "search_title": "🔎 Explorer le corpus",
         "search_help": "Recherche sémantique seule (étape 6 : Retrieval), sans appel au LLM. "
                        "Utile pour vérifier quels passages seraient transmis au modèle.",
         "search_input": "Texte à rechercher", "search_ph": "Ex. : amphithéâtre romain",
         "search_btn": "Rechercher",
         "results": "{n} passage(s) trouvé(s), {k} au-dessus du seuil de {s:.2f}",
-        "about_title": "⚙️ Comment fonctionne l'assistant ?",
-        "about_intro": "L'assistant suit une architecture RAG (Retrieval-Augmented Generation) : "
-                       "il cherche d'abord les passages pertinents dans le corpus, puis demande au "
-                       "LLM de répondre uniquement à partir de ces passages, en citant ses sources.",
-        "step": "Étape", "file": "Fichier", "function": "Fonction", "role": "Rôle",
-        "params": "Paramètres utilisés", "corpus": "Composition du corpus",
         "you": "Vous", "assistant": "Assistant",
     },
     "en": {
         "subtitle": "Your smart travel guide, grounded only in official documents "
                     "(UNESCO, Wikipedia). Ask your questions in French or English.",
-        "nav_chat": "💬 Assistant", "nav_plan": "🧭 Plan", "nav_search": "🔎 Explore the corpus",
-        "nav_about": "⚙️ How it works",
+        "nav_chat": "💬 Assistant", "nav_search": "🔎 Explore the corpus",
         "destinations": "Destinations",
         "discover": "Click a site to discover it:",
         "ask_site": "What can I visit in {site} and what is its history?",
@@ -153,50 +114,15 @@ T = {
         "lang_fr": "French", "lang_en": "English",
         "insufficient": "The corpus does not contain this information: the assistant prefers "
                         "not to make up an answer.",
-        "compare_title": "⚖️ Compare two destinations",
-        "compare_help": "Pick two sites and the criteria you care about.",
-        "site_a": "First site", "site_b": "Second site", "criteria": "Criteria",
-        "compare_btn": "Compare",
-        "compare_q": "Compare {a} and {b}{crit}. Present the similarities and differences.",
-        "compare_crit": " on these criteria: {c}",
-        "same_site": "Pick two different sites.",
-        "reco_title": "🧭 Get a recommendation",
-        "reco_help": "Tell us what you like, the assistant suggests the right sites.",
-        "interests": "Your interests", "extra": "Details (optional)",
-        "extra_ph": "E.g. I travel with my family, I only have one day...",
-        "reco_btn": "Recommend sites",
-        "reco_q": "I like: {i}.{x} Which site(s) do you recommend and why?",
-        "need_interest": "Pick at least one interest.",
-        "plan_note": "The question is sent to the Assistant: the answer appears in the conversation.",
         "search_title": "🔎 Explore the corpus",
         "search_help": "Semantic search only (step 6: Retrieval), without calling the LLM. "
                        "Useful to check which passages would be sent to the model.",
         "search_input": "Text to search", "search_ph": "E.g. Roman amphitheatre",
         "search_btn": "Search",
         "results": "{n} passage(s) found, {k} above the {s:.2f} threshold",
-        "about_title": "⚙️ How does the assistant work?",
-        "about_intro": "The assistant follows a RAG (Retrieval-Augmented Generation) architecture: "
-                       "it first looks for relevant passages in the corpus, then asks the LLM to "
-                       "answer only from these passages, citing its sources.",
-        "step": "Step", "file": "File", "function": "Function", "role": "Role",
-        "params": "Parameters", "corpus": "Corpus content",
         "you": "You", "assistant": "Assistant",
     },
 }
-
-PIPELINE = [
-    ("1. Loading", "src/loader.py", "load_documents()", "Lecture des PDF, page par page"),
-    ("2. Preprocessing", "src/preprocessing.py", "preprocess_documents()",
-     "Nettoyage du texte (en-têtes, menus, espaces)"),
-    ("3. Chunking", "src/chunking.py", "chunk_documents()",
-     f"Découpage en passages de {CHUNK_SIZE} caractères (chevauchement {CHUNK_OVERLAP})"),
-    ("4. Embeddings", "src/embeddings.py", "embed_texts()", "Vecteurs multilingues de dimension 384"),
-    ("5. Indexing", "src/vector_store.py", "build_index()", "Stockage dans ChromaDB (distance cosinus)"),
-    ("6. Retrieval", "src/retriever.py", "retrieve(), filter_relevant()",
-     "Top-k passages les plus proches + seuil de similarité"),
-    ("7. Augmentation", "src/prompt.py", "build_prompt()", "Consignes + contexte sourcé + question"),
-    ("8. Generation", "src/generator.py", "generate_answer()", f"LLM {LLM_MODEL} via Groq"),
-]
 
 # ======================================================================
 # Style
@@ -374,8 +300,7 @@ chips = "".join(f'<span class="chip">{d["icon"]} {n}</span>' for n, d in DESTINA
 st.markdown(f'<div class="hero"><h1>🌴 Smart Tourism Assistant – Tunisia</h1>'
             f'<p>{t["subtitle"]}</p>{chips}</div>', unsafe_allow_html=True)
 
-MODES = {"chat": t["nav_chat"], "plan": t["nav_plan"], "search": t["nav_search"],
-         "about": t["nav_about"]}
+MODES = {"chat": t["nav_chat"], "search": t["nav_search"]}
 if hasattr(st, "segmented_control"):
     st.segmented_control("Navigation", list(MODES), format_func=MODES.get, key="mode",
                          label_visibility="collapsed")
@@ -440,45 +365,9 @@ if mode == "chat":
         st.rerun()  # met a jour la barre laterale (export, nouvelle conversation)
 
 # ======================================================================
-# Page : Planifier (comparaison + recommandation)
-# ======================================================================
-elif mode == "plan":
-    names = list(DESTINATIONS)
-    col_compare, col_reco = st.columns(2, gap="large")
-
-    with col_compare, st.container(border=True):
-        st.subheader(t["compare_title"])
-        st.caption(t["compare_help"])
-        a, b = st.columns(2)
-        site_a = a.selectbox(t["site_a"], names, index=0)
-        site_b = b.selectbox(t["site_b"], names, index=2)
-        criteria = st.multiselect(t["criteria"], CRITERIA[lang], default=CRITERIA[lang][:3])
-        crit = t["compare_crit"].format(c=", ".join(c.lower() for c in criteria)) if criteria else ""
-        if site_a == site_b:
-            st.warning(t["same_site"])
-        st.button(t["compare_btn"], type="primary", width="stretch",
-                  disabled=site_a == site_b, on_click=ask,
-                  args=(t["compare_q"].format(a=site_a, b=site_b, crit=crit),))
-
-    with col_reco, st.container(border=True):
-        st.subheader(t["reco_title"])
-        st.caption(t["reco_help"])
-        interests = st.multiselect(t["interests"], INTERESTS[lang],
-                                   default=INTERESTS[lang][:1])
-        extra = st.text_input(t["extra"], placeholder=t["extra_ph"])
-        x = f" {extra.strip().rstrip('.')}." if extra.strip() else ""
-        st.button(t["reco_btn"], type="primary", width="stretch",
-                  disabled=not interests, on_click=ask,
-                  args=(t["reco_q"].format(i=", ".join(i.lower() for i in interests), x=x),))
-        if not interests:
-            st.warning(t["need_interest"])
-
-    st.caption(f"💡 {t['plan_note']}")
-
-# ======================================================================
 # Page : Explorer le corpus (Retrieval seul)
 # ======================================================================
-elif mode == "search":
+else:  # mode == "search"
     st.subheader(t["search_title"])
     st.caption(t["search_help"])
     with st.form("search_form", border=False):
@@ -497,30 +386,3 @@ elif mode == "search":
             st.markdown(t["results"].format(n=len(chunks), k=kept, s=threshold))
             for i, chunk in enumerate(chunks, start=1):
                 show_chunk(i, chunk, threshold, t)
-
-# ======================================================================
-# Page : Fonctionnement
-# ======================================================================
-else:
-    st.subheader(t["about_title"])
-    st.write(t["about_intro"])
-    st.dataframe(
-        [{t["step"]: s, t["file"]: f, t["function"]: fn, t["role"]: r} for s, f, fn, r in PIPELINE],
-        hide_index=True, width="stretch",
-    )
-    col_params, col_corpus = st.columns(2, gap="large")
-    with col_params:
-        st.markdown(f"**{t['params']}**")
-        st.markdown(
-            f"- Chunking : {CHUNK_SIZE} caractères, chevauchement {CHUNK_OVERLAP}\n"
-            f"- Embeddings : `{EMBEDDING_MODEL}`\n"
-            f"- Top-k : {top_k} · seuil : {threshold:.2f}\n"
-            f"- LLM : `{LLM_MODEL}` · température {LLM_TEMPERATURE}"
-        )
-    with col_corpus:
-        st.markdown(f"**{t['corpus']}**")
-        if stats:
-            st.bar_chart(pd.DataFrame({"chunks": stats}), horizontal=True, color="#1679C9",
-                         height=200)
-        else:
-            st.warning(t["no_db"])
